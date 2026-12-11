@@ -165,10 +165,19 @@ export async function applyMatchRatings(input: z.input<typeof applySchema>): Pro
   const { matchId } = parsed.data;
   const db = getDb();
 
-  const [match] = await db.select().from(matches).where(eq(matches.id, matchId));
-  if (!match) return { ok: false, message: "Match not found." };
-  if (match.status !== "completed") return { ok: false, message: "Enter the result first." };
-  if (match.ratingsStatus === "applied") return { ok: false, message: "Ratings for this match were already applied." };
+  // Claim the match atomically: only one request can flip it to "applied",
+  // so a double tap or a second tab can never apply the same ratings twice.
+  const [claimed] = await db
+    .update(matches)
+    .set({ ratingsStatus: "applied" })
+    .where(and(eq(matches.id, matchId), eq(matches.status, "completed"), sql`${matches.ratingsStatus} <> 'applied'`))
+    .returning({ id: matches.id });
+  if (!claimed) {
+    const [m] = await db.select().from(matches).where(eq(matches.id, matchId));
+    if (!m) return { ok: false, message: "Match not found." };
+    if (m.status !== "completed") return { ok: false, message: "Enter the result first." };
+    return { ok: false, message: "Ratings for this match were already applied." };
+  }
 
   const participants = await db
     .select({ id: players.id, rating: players.rating })
@@ -185,13 +194,18 @@ export async function applyMatchRatings(input: z.input<typeof applySchema>): Pro
     })
     .filter((u) => u.newRating !== u.oldRating);
 
-  await db.batch([
-    db.update(matches).set({ ratingsStatus: "applied" }).where(eq(matches.id, matchId)),
-    ...updates.map((u) => db.update(players).set({ rating: u.newRating }).where(eq(players.id, u.playerId))),
-    ...(updates.length
-      ? [db.insert(ratingChanges).values(updates.map((u) => ({ ...u, matchId, reason: "match" as const })))]
-      : []),
-  ]);
+  try {
+    if (updates.length) {
+      await db.batch([
+        db.insert(ratingChanges).values(updates.map((u) => ({ ...u, matchId, reason: "match" as const }))),
+        ...updates.map((u) => db.update(players).set({ rating: u.newRating }).where(eq(players.id, u.playerId))),
+      ]);
+    }
+  } catch (e) {
+    // Release the claim so the user can try again.
+    await db.update(matches).set({ ratingsStatus: "pending" }).where(eq(matches.id, matchId));
+    throw e;
+  }
 
   refresh(matchId);
   return {

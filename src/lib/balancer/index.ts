@@ -37,7 +37,7 @@ const WEIGHTS = {
   stars: 0.35,
   spread: 0.5,
   gk: 4,
-  outfield: 0.4,
+  outfield: 1.2,
   link: 25,
 };
 
