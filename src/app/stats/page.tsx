@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Avatar } from "@/components/avatar";
 import { Leaderboard, type LeaderRow } from "@/components/stats/leaderboard";
 import { listPlayers, listStatRows } from "@/lib/queries";
 import { computePartnerships, computePlayerStats, type PlayerStats } from "@/lib/stats";
@@ -90,7 +89,6 @@ export default async function StatsPage() {
               const p = byId.get(h.s.playerId)!;
               return (
                 <Link key={h.title} href={`/players/${p.id}`} className="card flex items-center gap-3 hover:border-pitch-600">
-                  <Avatar name={p.name} photoUrl={p.photoUrl} size={44} />
                   <div className="min-w-0">
                     <p className="label">{h.title}</p>
                     <p className="truncate font-bold">{p.name}</p>
@@ -117,11 +115,7 @@ export default async function StatsPage() {
                   const b = byId.get(pr.b)!;
                   return (
                     <li key={`${pr.a}-${pr.b}`} className="flex items-center gap-2 rounded-lg bg-zinc-950/60 px-3 py-2">
-                      <span className="flex -space-x-2">
-                        <Avatar name={a.name} photoUrl={a.photoUrl} size={28} className="ring-2 ring-zinc-900" />
-                        <Avatar name={b.name} photoUrl={b.photoUrl} size={28} className="ring-2 ring-zinc-900" />
-                      </span>
-                      <span className="flex-1 truncate text-sm">
+                      <span className="min-w-0 flex-1 truncate text-sm">
                         {a.name} &amp; {b.name}
                       </span>
                       <span className="text-xs text-zinc-500 tabular-nums">

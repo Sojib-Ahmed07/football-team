@@ -12,7 +12,6 @@ import {
 } from "@/app/actions/matches";
 import type { Position } from "@/lib/balancer";
 import type { RatingMatchPlayer } from "@/lib/ratings";
-import { Avatar } from "../avatar";
 import { PositionBadge, RatingBadge } from "../badges";
 import { LocalDate } from "../local-date";
 import { Stepper, toLocalInput } from "../ui";
@@ -180,7 +179,7 @@ export function MatchDetail({ match }: { match: MatchDetailData }) {
 
       {/* Scoreboard */}
       <section className="card space-y-4">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-6">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-6">
           <div className="space-y-2 text-center">
             <input
               value={teamAName}
@@ -209,7 +208,7 @@ export function MatchDetail({ match }: { match: MatchDetailData }) {
       </section>
 
       {/* Players + stats */}
-      <section className="grid gap-4 md:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {(["A", "B"] as const).map((side) => (
           <div key={side} className={`card space-y-2 border-t-4 ${side === "A" ? "border-team-a/60" : "border-team-b/60"}`}>
             <div className="flex items-center justify-between">
@@ -223,9 +222,8 @@ export function MatchDetail({ match }: { match: MatchDetailData }) {
                 return (
                   <div key={p.playerId} className="rounded-xl bg-zinc-950/60 p-2">
                     <div className="flex items-center gap-2">
-                      <Avatar name={p.name} photoUrl={p.photoUrl} size={28} />
                       <PositionBadge position={p.position} />
-                      <Link href={`/players/${p.playerId}`} className="flex-1 truncate text-sm font-medium hover:text-pitch-400">
+                      <Link href={`/players/${p.playerId}`} className="min-w-0 flex-1 truncate text-sm font-medium hover:text-pitch-400">
                         {p.name}
                       </Link>
                       <RatingBadge rating={p.currentRating} size="sm" />

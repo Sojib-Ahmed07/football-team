@@ -123,7 +123,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
       </section>
 
       {(bestTeammates.length > 0 || toughest.length > 0) && (
-        <section className="grid gap-4 md:grid-cols-2">
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <RelationList
             title="Best teammates"
             hint="Win rate when on the same team (2+ games)"
@@ -197,8 +197,7 @@ function RelationList({
           {items.map((i) => (
             <li key={i.otherId}>
               <Link href={`/players/${i.otherId}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-zinc-800">
-                <Avatar name={i.person?.name ?? "?"} photoUrl={i.person?.photoUrl} size={28} />
-                <span className="flex-1 truncate text-sm">{i.person?.name ?? "Unknown"}</span>
+                <span className="min-w-0 flex-1 truncate text-sm">{i.person?.name ?? "Unknown"}</span>
                 <span className="text-xs text-zinc-500 tabular-nums">
                   {i.wins}-{i.draws}-{i.losses}
                 </span>

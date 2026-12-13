@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 import type { Position } from "@/lib/balancer";
 import type { Result } from "@/lib/stats";
-import { Avatar } from "../avatar";
 import { PositionBadge, RatingBadge } from "../badges";
 import { FormChips } from "./form-chips";
 
@@ -93,7 +92,6 @@ export function Leaderboard({ rows }: { rows: LeaderRow[] }) {
                 <td className="py-2 pl-4 text-zinc-500 tabular-nums">{i + 1}</td>
                 <td className="py-2">
                   <Link href={`/players/${r.id}`} className="flex items-center gap-2 hover:text-pitch-400">
-                    <Avatar name={r.name} photoUrl={r.photoUrl} size={28} />
                     <span className="truncate font-medium">{r.name}</span>
                     <PositionBadge position={r.position} />
                   </Link>

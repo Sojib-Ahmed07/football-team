@@ -2,12 +2,13 @@
 
 import { useMemo, useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
-import { Archive, ArchiveRestore, Minus, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Archive, ArchiveRestore, Minus, Pencil, Plus, Search, Trash2, UserRound } from "lucide-react";
 import { deletePlayer, setPlayerArchived, setPlayerRating } from "@/app/actions/players";
 import type { Player } from "@/db/schema";
 import type { Position } from "@/lib/balancer";
-import { Avatar } from "../avatar";
 import { PositionBadge, RatingBadge } from "../badges";
+import { RowMenu } from "../row-menu";
 import { BulkAdd } from "./bulk-add";
 import { PlayerForm } from "./player-form";
 
@@ -22,6 +23,7 @@ export function PlayersManager({ players, photosEnabled }: { players: Player[]; 
   const [tab, setTab] = useState<"single" | "bulk">("single");
   const [message, setMessage] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+  const router = useRouter();
 
   const [optimistic, applyOptimistic] = useOptimistic(
     players,
@@ -146,20 +148,50 @@ export function PlayersManager({ players, photosEnabled }: { players: Player[]; 
                 {editing === p.id ? (
                   <PlayerForm player={p} onDone={() => setEditing(null)} photosEnabled={photosEnabled} />
                 ) : (
-                  <div className="flex items-center gap-3">
-                    <Avatar name={p.name} photoUrl={p.photoUrl} size={40} />
+                  <div className="flex items-center gap-2 sm:gap-3">
                     <PositionBadge position={p.position} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">
-                        <Link href={`/players/${p.id}`} className="hover:text-pitch-400 hover:underline">
-                          {p.name}
-                        </Link>
-                        {p.nickname && <span className="ml-2 text-sm font-normal text-zinc-500">“{p.nickname}”</span>}
-                      </p>
-                      {p.notes && <p className="truncate text-xs text-zinc-500">{p.notes}</p>}
+                      <Link
+                        href={`/players/${p.id}`}
+                        className="block truncate font-semibold hover:text-pitch-400 hover:underline"
+                      >
+                        {p.name}
+                      </Link>
+                      {(p.nickname || p.notes) && (
+                        <p className="truncate text-xs text-zinc-500">
+                          {p.nickname && <span>“{p.nickname}”</span>}
+                          {p.nickname && p.notes && " · "}
+                          {p.notes}
+                        </p>
+                      )}
                     </div>
+
+                    {/* Phones: rating + ⋮ menu */}
+                    <div className="flex shrink-0 items-center gap-1 sm:hidden">
+                      <RatingBadge rating={p.rating} />
+                      <RowMenu
+                        label={`Actions for ${p.name}`}
+                        items={
+                          p.archived
+                            ? [
+                                { label: "View profile", icon: UserRound, onSelect: () => router.push(`/players/${p.id}`) },
+                                { label: "Restore", icon: ArchiveRestore, onSelect: () => toggleArchive(p) },
+                                { label: "Delete", icon: Trash2, onSelect: () => remove(p), danger: true },
+                              ]
+                            : [
+                                { label: "Raise rating +0.5", icon: Plus, onSelect: () => bump(p, 0.5), keepOpen: true, disabled: p.rating >= 10 },
+                                { label: "Lower rating −0.5", icon: Minus, onSelect: () => bump(p, -0.5), keepOpen: true, disabled: p.rating <= 1 },
+                                { label: "Edit", icon: Pencil, onSelect: () => setEditing(p.id) },
+                                { label: "View profile", icon: UserRound, onSelect: () => router.push(`/players/${p.id}`) },
+                                { label: "Archive", icon: Archive, onSelect: () => toggleArchive(p) },
+                              ]
+                        }
+                      />
+                    </div>
+
+                    {/* Wider screens: everything inline */}
                     {!p.archived && (
-                      <div className="flex items-center gap-1">
+                      <div className="hidden items-center gap-1 sm:flex">
                         <button className="btn-ghost h-8 w-8 p-0" onClick={() => bump(p, -0.5)} aria-label="Lower rating">
                           <Minus className="h-4 w-4" />
                         </button>
@@ -169,7 +201,7 @@ export function PlayersManager({ players, photosEnabled }: { players: Player[]; 
                         </button>
                       </div>
                     )}
-                    <div className="flex items-center gap-1">
+                    <div className="hidden items-center gap-1 sm:flex">
                       {!p.archived && (
                         <button className="btn-ghost h-8 w-8 p-0" onClick={() => setEditing(p.id)} aria-label="Edit">
                           <Pencil className="h-4 w-4" />

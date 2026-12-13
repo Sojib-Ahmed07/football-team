@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Camera, Trash2 } from "lucide-react";
+import { Camera, Trash2, UserRound } from "lucide-react";
 import { getPhotoUploadSignature } from "@/app/actions/players";
 import { Avatar } from "../avatar";
 
@@ -78,7 +78,13 @@ export function PhotoInput({
         </>
       )}
       <div className="relative">
-        <Avatar name={name || "?"} photoUrl={url || null} size={64} />
+        {url ? (
+          <Avatar name={name || "?"} photoUrl={url} size={64} />
+        ) : (
+          <span className="grid h-16 w-16 place-items-center rounded-full border-2 border-dashed border-zinc-700 text-zinc-600">
+            <UserRound className="h-7 w-7" />
+          </span>
+        )}
         {progress !== null && (
           <span className="absolute inset-0 grid place-items-center rounded-full bg-black/60 text-xs font-bold">{progress}%</span>
         )}

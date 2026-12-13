@@ -42,13 +42,13 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Stat label="Active players" value={stats.activePlayers} />
         <Stat label="Archived" value={stats.archivedPlayers} />
         <Stat label="Matches saved" value={stats.matches} icon={<Trophy className="h-4 w-4" />} />
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map(({ href, title, text, icon: Icon, primary }) => (
           <Link
             key={href}

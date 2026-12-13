@@ -18,8 +18,8 @@ export function Stepper({
   label: string;
   size?: "sm" | "md" | "lg";
 }) {
-  const box = { sm: "h-7 w-7", md: "h-9 w-9", lg: "h-12 w-12" }[size];
-  const text = { sm: "w-6 text-sm", md: "w-8 text-base", lg: "w-14 text-4xl" }[size];
+  const box = { sm: "h-7 w-7", md: "h-9 w-9", lg: "h-10 w-10 sm:h-12 sm:w-12" }[size];
+  const text = { sm: "w-6 text-sm", md: "w-8 text-base", lg: "w-10 text-3xl sm:w-14 sm:text-4xl" }[size];
   return (
     <div className="inline-flex items-center gap-1" role="group" aria-label={label}>
       <button

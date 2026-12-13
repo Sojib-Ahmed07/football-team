@@ -38,7 +38,7 @@ export function PlayerForm({
   const err = (f: string) => state.fieldErrors?.[f]?.[0];
 
   return (
-    <form ref={formRef} action={action} className="grid gap-3 sm:grid-cols-2">
+    <form ref={formRef} action={action} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {player && <input type="hidden" name="id" value={player.id} />}
       <div className="sm:col-span-2">
         <PhotoInput

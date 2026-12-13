@@ -21,7 +21,6 @@ import {
   type PlayerLinkRule,
   type Strictness,
 } from "@/lib/balancer";
-import { Avatar } from "../avatar";
 import { PositionBadge, RatingBadge } from "../badges";
 import { SaveMatchButton } from "./save-match-dialog";
 
@@ -244,7 +243,7 @@ export function TeamGenerator({ players, links }: { players: BalancePlayer[]; li
   const gkSelected = selectedPlayers.filter((p) => p.position === "GK").length;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       {/* -------- Who's playing -------- */}
       <section className="card h-fit space-y-3 lg:sticky lg:top-20">
         <div className="flex items-center justify-between">
@@ -285,9 +284,8 @@ export function TeamGenerator({ players, links }: { players: BalancePlayer[]; li
                   >
                     {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
                   </span>
-                  <Avatar name={p.name} photoUrl={p.photoUrl} size={28} />
                   <PositionBadge position={p.position} />
-                  <span className="flex-1 truncate text-sm font-medium">{p.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{p.name}</span>
                   <RatingBadge rating={p.rating} size="sm" />
                 </button>
               </li>
@@ -295,7 +293,7 @@ export function TeamGenerator({ players, links }: { players: BalancePlayer[]; li
           })}
         </ul>
 
-        <div className="grid gap-3 border-t border-zinc-800 pt-3">
+        <div className="grid grid-cols-1 gap-3 border-t border-zinc-800 pt-3">
           <div className="grid grid-cols-2 gap-2">
             <input
               className="input"
@@ -369,7 +367,7 @@ export function TeamGenerator({ players, links }: { players: BalancePlayer[]; li
 
             <BalanceMeter evaluation={evaluation} names={names} />
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TeamCard
                 side="A"
                 name={names.A}
@@ -538,9 +536,8 @@ function TeamCard({
                 picked === p.id ? "border-white bg-zinc-700" : "border-transparent bg-zinc-950/60 hover:bg-zinc-800"
               }`}
             >
-              <Avatar name={p.name} photoUrl={p.photoUrl} size={28} />
               <PositionBadge position={p.position} />
-              <span className="flex-1 truncate text-sm font-medium">{p.name}</span>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium">{p.name}</span>
               <RatingBadge rating={p.rating} size="sm" />
             </button>
             <button
