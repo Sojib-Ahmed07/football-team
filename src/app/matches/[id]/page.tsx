@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MatchDetail, type MatchDetailData } from "@/components/matches/match-detail";
+import { MatchView } from "@/components/matches/match-view";
+import { isAdmin } from "@/lib/auth";
 import { getMatch } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +12,7 @@ const ORDER = { GK: 0, DEF: 1, MID: 2, FWD: 3 } as const;
 
 export default async function MatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const match = await getMatch(id);
+  const [admin, match] = await Promise.all([isAdmin(), getMatch(id)]);
   if (!match) notFound();
 
   const data: MatchDetailData = {
@@ -40,13 +42,16 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         isMotm: mp.isMotm,
       }))
       .sort((a, b) => ORDER[a.position] - ORDER[b.position] || b.ratingAtTime - a.ratingAtTime),
-    ratingChanges: match.ratingChanges.map((c) => ({
+    // Rating bookkeeping is only for the admin.
+    ratingChanges: !admin ? [] : match.ratingChanges.map((c) => ({
       playerId: c.playerId,
       oldRating: c.oldRating,
       newRating: c.newRating,
       reason: c.reason,
     })),
   };
+
+  if (!admin) return <MatchView match={data} />;
 
   // key: a fresh form per match (but not on refresh, so the rating popup stays open)
   return <MatchDetail key={match.id} match={data} />;

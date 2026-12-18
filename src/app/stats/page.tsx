@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Leaderboard, type LeaderRow } from "@/components/stats/leaderboard";
+import { isAdmin } from "@/lib/auth";
 import { listPlayers, listStatRows } from "@/lib/queries";
 import { computePartnerships, computePlayerStats, type PlayerStats } from "@/lib/stats";
 
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Stats" };
 
 export default async function StatsPage() {
-  const [players, rows] = await Promise.all([listPlayers(), listStatRows()]);
+  const [admin, players, rows] = await Promise.all([isAdmin(), listPlayers(), listStatRows()]);
   const stats = computePlayerStats(rows);
   const matchCount = new Set(rows.map((r) => r.matchId)).size;
   const byId = new Map(players.map((p) => [p.id, p]));
@@ -77,10 +78,16 @@ export default async function StatsPage() {
 
       {matchCount === 0 ? (
         <div className="card text-center text-zinc-400">
-          No results yet. Save a match and enter the score to see stats.{" "}
-          <Link href="/teams" className="font-semibold text-pitch-400 underline">
-            Make teams
-          </Link>
+          {admin ? (
+            <>
+              No results yet. Save a match and enter the score to see stats.{" "}
+              <Link href="/teams" className="font-semibold text-pitch-400 underline">
+                Make teams
+              </Link>
+            </>
+          ) : (
+            "No results yet. Stats appear after the first match is played."
+          )}
         </div>
       ) : (
         <>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { MatchListItem } from "@/lib/queries";
 import { LocalDate } from "../local-date";
 
-export function MatchCard({ match }: { match: MatchListItem }) {
+export function MatchCard({ match, admin = false }: { match: MatchListItem; admin?: boolean }) {
   const a = match.players.filter((p) => p.team === "A");
   const b = match.players.filter((p) => p.team === "B");
   const done = match.status === "completed" && match.scoreA !== null && match.scoreB !== null;
@@ -20,10 +20,10 @@ export function MatchCard({ match }: { match: MatchListItem }) {
           {match.title && <span className="ml-2 font-semibold text-zinc-200">{match.title}</span>}
         </span>
         <span className="flex gap-1">
-          {match.status === "planned" && <Tag className="bg-sky-500/15 text-sky-300">Needs result</Tag>}
+          {match.status === "planned" && <Tag className="bg-sky-500/15 text-sky-300">{admin ? "Needs result" : "Upcoming"}</Tag>}
           {match.status === "cancelled" && <Tag className="bg-zinc-700 text-zinc-300">Cancelled</Tag>}
-          {done && match.ratingsStatus === "pending" && <Tag className="bg-amber-500/15 text-amber-300">Ratings pending</Tag>}
-          {done && match.ratingsStatus === "applied" && <Tag className="bg-pitch-500/15 text-pitch-400">Ratings updated</Tag>}
+          {admin && done && match.ratingsStatus === "pending" && <Tag className="bg-amber-500/15 text-amber-300">Ratings pending</Tag>}
+          {admin && done && match.ratingsStatus === "applied" && <Tag className="bg-pitch-500/15 text-pitch-400">Ratings updated</Tag>}
         </span>
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">

@@ -2,21 +2,25 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Home, Link2, LogOut, Shuffle, Trophy, Users } from "lucide-react";
+import { BarChart3, Home, Link2, LogIn, LogOut, Shuffle, Trophy, Users } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 import { InstallButton } from "./pwa";
 
-const links: { href: string; label: string; icon: typeof Home; desktopOnly?: boolean }[] = [
+type NavLink = { href: string; label: string; icon: typeof Home; desktopOnly?: boolean; adminOnly?: boolean };
+
+const allLinks: NavLink[] = [
   { href: "/", label: "Home", icon: Home },
   { href: "/players", label: "Players", icon: Users },
-  { href: "/teams", label: "Make teams", icon: Shuffle },
+  { href: "/teams", label: "Make teams", icon: Shuffle, adminOnly: true },
   { href: "/matches", label: "Matches", icon: Trophy },
   { href: "/stats", label: "Stats", icon: BarChart3 },
-  { href: "/rules", label: "Rules", icon: Link2, desktopOnly: true },
+  { href: "/rules", label: "Rules", icon: Link2, desktopOnly: true, adminOnly: true },
 ];
 
-export function Nav() {
+export function Nav({ admin }: { admin: boolean }) {
   const pathname = usePathname();
+  const links = allLinks.filter((l) => admin || !l.adminOnly);
+  const mobileLinks = links.filter((l) => !l.desktopOnly);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const onLogin = pathname === "/login";
 
@@ -45,15 +49,26 @@ export function Nav() {
             ))}
           </nav>
           <InstallButton />
-          <form action={logout}>
-            <button
-              className="grid h-9 w-9 place-items-center rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white"
-              aria-label="Log out"
-              title="Log out"
+          {admin ? (
+            <form action={logout}>
+              <button
+                className="grid h-9 w-9 place-items-center rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                aria-label="Log out"
+                title="Log out"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </form>
+          ) : (
+            <Link
+              href={pathname === "/" ? "/login" : `/login?next=${encodeURIComponent(pathname)}`}
+              className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-zinc-400 hover:bg-zinc-800 hover:text-white"
+              title="Admin login"
             >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </form>
+              <LogIn className="h-4 w-4" />
+              <span className="hidden sm:inline">Admin</span>
+            </Link>
+          )}
           </div>
           )}
         </div>
@@ -62,8 +77,8 @@ export function Nav() {
       {/* Mobile bottom tab bar */}
       {!onLogin && (
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-800 bg-zinc-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
-        <div className="grid grid-cols-5">
-          {links.filter((l) => !l.desktopOnly).map(({ href, label, icon: Icon }) => (
+        <div className={`grid ${mobileLinks.length === 5 ? "grid-cols-5" : "grid-cols-4"}`}>
+          {mobileLinks.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}

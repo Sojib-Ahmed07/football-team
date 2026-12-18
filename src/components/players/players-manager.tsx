@@ -14,7 +14,16 @@ import { PlayerForm } from "./player-form";
 
 type Sort = "rating" | "name" | "position";
 
-export function PlayersManager({ players, photosEnabled }: { players: Player[]; photosEnabled: boolean }) {
+export function PlayersManager({
+  players,
+  photosEnabled,
+  admin,
+}: {
+  players: Player[];
+  photosEnabled: boolean;
+  /** false: read-only list for visitors (no add/edit/archive/delete). */
+  admin: boolean;
+}) {
   const [query, setQuery] = useState("");
   const [position, setPosition] = useState<Position | "ALL">("ALL");
   const [showArchived, setShowArchived] = useState(false);
@@ -83,6 +92,7 @@ export function PlayersManager({ players, photosEnabled }: { players: Player[]; 
 
   return (
     <div className="space-y-6">
+      {admin && (
       <section className="card">
         <div className="mb-4 flex gap-2">
           <button className={tab === "single" ? "btn-primary" : "btn-ghost"} onClick={() => setTab("single")}>
@@ -94,6 +104,7 @@ export function PlayersManager({ players, photosEnabled }: { players: Player[]; 
         </div>
         {tab === "single" ? <PlayerForm photosEnabled={photosEnabled} /> : <BulkAdd />}
       </section>
+      )}
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -106,9 +117,11 @@ export function PlayersManager({ players, photosEnabled }: { players: Player[]; 
               <p className="text-sm text-zinc-400">Average rating {avg.toFixed(1)}</p>
             )}
           </div>
-          <button className="btn-ghost" onClick={() => setShowArchived((v) => !v)}>
-            {showArchived ? "Show active" : `Archived (${archivedCount})`}
-          </button>
+          {admin && (
+            <button className="btn-ghost" onClick={() => setShowArchived((v) => !v)}>
+              {showArchived ? "Show active" : `Archived (${archivedCount})`}
+            </button>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -139,13 +152,22 @@ export function PlayersManager({ players, photosEnabled }: { players: Player[]; 
 
         {visible.length === 0 ? (
           <div className="card text-center text-sm text-zinc-400">
-            {optimistic.length === 0 ? "No players yet. Add your first player above." : "No players match."}
+            {optimistic.length === 0 ? (admin ? "No players yet. Add your first player above." : "No players yet.") : "No players match."}
           </div>
         ) : (
           <ul className="space-y-2">
             {visible.map((p) => (
               <li key={p.id} className="card p-3">
-                {editing === p.id ? (
+                {!admin ? (
+                  <Link href={`/players/${p.id}`} className="group flex items-center gap-2 sm:gap-3">
+                    <PositionBadge position={p.position} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold group-hover:text-pitch-400">{p.name}</p>
+                      {p.nickname && <p className="truncate text-xs text-zinc-500">“{p.nickname}”</p>}
+                    </div>
+                    <RatingBadge rating={p.rating} />
+                  </Link>
+                ) : editing === p.id ? (
                   <PlayerForm player={p} onDone={() => setEditing(null)} photosEnabled={photosEnabled} />
                 ) : (
                   <div className="flex items-center gap-2 sm:gap-3">

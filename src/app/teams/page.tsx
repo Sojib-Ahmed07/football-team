@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TeamGenerator } from "@/components/teams/team-generator";
+import { requireAdmin } from "@/lib/auth";
 import { listLinks, listPlayers } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Make teams" };
 
 export default async function TeamsPage() {
+  await requireAdmin();
   const [players, links] = await Promise.all([listPlayers(), listLinks()]);
   return (
     <div className="space-y-6">

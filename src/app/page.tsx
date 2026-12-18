@@ -2,22 +2,30 @@ import Link from "next/link";
 import { BarChart3, Link2, Shuffle, Trophy, Users } from "lucide-react";
 import { MatchCard } from "@/components/matches/match-card";
 import { IosInstallTip } from "@/components/pwa";
+import { isAdmin } from "@/lib/auth";
 import { dashboardStats, listMatches } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [stats, recent] = await Promise.all([dashboardStats(), listMatches(4)]);
+  const [admin, stats, recent] = await Promise.all([isAdmin(), dashboardStats(), listMatches(4)]);
+  // Admins: things to finish. Visitors: upcoming games.
   const needsAttention = recent.filter(
-    (m) => m.status === "planned" || (m.status === "completed" && m.ratingsStatus === "pending"),
+    (m) => m.status === "planned" || (admin && m.status === "completed" && m.ratingsStatus === "pending"),
   );
-  const cards = [
-    { href: "/teams", title: "Make teams", text: "Pick who's playing and get fair teams in one tap.", icon: Shuffle, primary: true },
-    { href: "/players", title: "Players", text: `${stats.activePlayers} in the squad. Add, rate and edit.`, icon: Users },
-    { href: "/matches", title: "Matches", text: `${stats.matches} saved. Enter results and update ratings.`, icon: Trophy },
-    { href: "/stats", title: "Stats", text: "Leaderboard, form, streaks and best partnerships.", icon: BarChart3 },
-    { href: "/rules", title: "Pairing rules", text: "Keep certain players apart or together.", icon: Link2 },
-  ];
+  const cards = admin
+    ? [
+        { href: "/teams", title: "Make teams", text: "Pick who's playing and get fair teams in one tap.", icon: Shuffle, primary: true },
+        { href: "/players", title: "Players", text: `${stats.activePlayers} in the squad. Add, rate and edit.`, icon: Users },
+        { href: "/matches", title: "Matches", text: `${stats.matches} saved. Enter results and update ratings.`, icon: Trophy },
+        { href: "/stats", title: "Stats", text: "Leaderboard, form, streaks and best partnerships.", icon: BarChart3 },
+        { href: "/rules", title: "Pairing rules", text: "Keep certain players apart or together.", icon: Link2 },
+      ]
+    : [
+        { href: "/players", title: "Players", text: `${stats.activePlayers} in the squad. Tap anyone for their profile.`, icon: Users, primary: true },
+        { href: "/matches", title: "Matches", text: `${stats.matches} played. Scores, line-ups and scorers.`, icon: Trophy },
+        { href: "/stats", title: "Stats", text: "Leaderboard, form, streaks and best partnerships.", icon: BarChart3 },
+      ];
   return (
     <div className="space-y-8">
       <IosInstallTip />
@@ -28,23 +36,29 @@ export default async function HomePage() {
           Rate your players once. Every week, pick who showed up and get two teams that are genuinely even: stars split,
           keepers split, positions spread.
         </p>
-        <Link href="/teams" className="btn-primary mt-6 px-6 py-3 text-base">
-          <Shuffle className="h-5 w-5" /> Make teams now
-        </Link>
+        {admin ? (
+          <Link href="/teams" className="btn-primary mt-6 px-6 py-3 text-base">
+            <Shuffle className="h-5 w-5" /> Make teams now
+          </Link>
+        ) : (
+          <Link href="/matches" className="btn-primary mt-6 px-6 py-3 text-base">
+            <Trophy className="h-5 w-5" /> See the results
+          </Link>
+        )}
       </section>
 
       {needsAttention.length > 0 && (
         <section className="space-y-2">
-          <h2 className="label text-amber-300">Needs your attention</h2>
+          <h2 className={`label ${admin ? "text-amber-300" : ""}`}>{admin ? "Needs your attention" : "Upcoming"}</h2>
           {needsAttention.map((m) => (
-            <MatchCard key={m.id} match={m} />
+            <MatchCard key={m.id} match={m} admin={admin} />
           ))}
         </section>
       )}
 
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <section className={`grid grid-cols-1 gap-3 ${admin ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         <Stat label="Active players" value={stats.activePlayers} />
-        <Stat label="Archived" value={stats.archivedPlayers} />
+        {admin && <Stat label="Archived" value={stats.archivedPlayers} />}
         <Stat label="Matches saved" value={stats.matches} icon={<Trophy className="h-4 w-4" />} />
       </section>
 
@@ -71,7 +85,7 @@ export default async function HomePage() {
             </Link>
           </div>
           {recent.filter((m) => !needsAttention.includes(m)).map((m) => (
-            <MatchCard key={m.id} match={m} />
+            <MatchCard key={m.id} match={m} admin={admin} />
           ))}
         </section>
       )}

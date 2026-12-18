@@ -22,7 +22,7 @@ Shuffle as often as you like: every result is fair, just different.
    CLOUDINARY_URL="cloudinary://API_KEY:API_SECRET@CLOUD_NAME"
    ```
    Without it the app works fine and shows initials instead of photos.
-5. **Set your login** (the whole site is private, one admin account) in the same env file:
+5. **Set your admin login** (visitors can browse read-only; only the admin can change things) in the same env file:
    ```
    ADMIN_USERNAME="admin"
    ADMIN_PASSWORD="choose-a-long-password"
@@ -103,8 +103,12 @@ a photo is replaced/removed or the player is deleted.
 ## Login
 
 - One admin, set by `ADMIN_USERNAME` / `ADMIN_PASSWORD`. No accounts or roles.
-- Every page needs login (`src/proxy.ts`), and every server action checks it again (`requireAdmin()` in `src/lib/auth.ts`).
-- The session is a signed, http-only cookie that lasts 30 days. Log out with the ⎋ button at the top right.
+- **Public (read-only):** home, players, player profiles, matches, match details and stats. Visitors don't see
+  edit buttons, archived players, private player notes or rating bookkeeping.
+- **Admin only:** *Make teams* and *Rules* (`src/proxy.ts` sends visitors to /login, and the pages call `requireAdmin()`),
+  plus every add / edit / delete. Every server action checks `requireAdmin()` itself, so hidden buttons aren't the only guard.
+- Pages call `isAdmin()` (`src/lib/auth.ts`) to decide whether to show edit controls.
+- Log in with **Admin** at the top right. The session is a signed, http-only cookie that lasts 30 days. Log out with the ⎋ button.
 - 8 wrong passwords in a row lock login for 10 minutes.
 
 ## Install on your phone (PWA)
@@ -141,7 +145,7 @@ Offline you'll see a friendly "You're offline" page.
 4. **Deploy.** Vercel builds and gives you a link like `https://football-team-xyz.vercel.app`.
 5. **Database tables**: production uses the same Neon database, so the `npm run db:migrate` you ran locally
    already set it up. After future updates, run `npm run db:migrate` locally again before (or right after) pushing.
-6. Open the link on your phone, log in, and install it (see above).
+6. Open the link on your phone, log in as admin, and install it (see above). Share the same link with your group: they can browse without logging in.
 
 Every `git push` redeploys automatically. Tip: in Neon you can make a separate **branch** for local
 testing so experiments don't touch your real data; use its URL in your local `.env`.
@@ -158,7 +162,7 @@ src/
   lib/stats.ts         player stats, form, streaks, partnerships (unit-tested)
   lib/cloudinary*.ts   photo upload signing / delete
   lib/session.ts       signed login cookie (unit-tested) · lib/auth.ts requireAdmin()
-  proxy.ts             sends logged-out visitors to /login
+  proxy.ts             sends logged-out visitors from admin-only pages to /login
 public/                PWA icons, service worker (sw.js), offline page
   lib/validation.ts    zod schemas + "paste a list" parser
 drizzle/               SQL migrations
